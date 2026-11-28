@@ -48,6 +48,10 @@ public class GameEngine {
 		}
 	}
 
+
+	public int getSteps() {
+		return (board.stepCounter != null) ? board.stepCounter.getSteps() : 0;
+	}
 	/**
 	 * Attempts to move the player.
 	 * 
@@ -74,5 +78,8 @@ public class GameEngine {
 		playerCol = targetCol;
 		board.setCell(playerRow, playerCol, PLAYER);
 
+		if (board.stepCounter != null) {
+			board.stepCounter.increaseSteps();
+		}
 	}
 }

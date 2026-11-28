@@ -13,7 +13,6 @@ public class MazeGUI extends JFrame {
 	private GamePanel gamePanel;
 	private InfoPanel infoPanel;
 	private JMenuItem resetItem;
-	private int stepCounter;
 
 	public MazeGUI() {
 		setTitle("16-Bit Maze");
@@ -41,6 +40,7 @@ public class MazeGUI extends JFrame {
 					case KeyEvent.VK_LEFT -> engine.movePlayer(0, -1);
 					case KeyEvent.VK_RIGHT -> engine.movePlayer(0, 1);
 				}
+				infoPanel.setInfoSteps(engine.getSteps());
 				gamePanel.repaint();
 
 				// Check for victory
@@ -77,6 +77,7 @@ public class MazeGUI extends JFrame {
 	}
 
 	private void openFile() {
+		infoPanel.setInfoSteps(0);
 		JFileChooser fileChooser = new JFileChooser(System.getProperty("user.dir"));
 		int result = fileChooser.showOpenDialog(this);
 
@@ -96,6 +97,7 @@ public class MazeGUI extends JFrame {
 	}
 
 	private void resetGame() {
+		infoPanel.setInfoSteps(0);
 		if (originalBoard != null) {
 			currentBoard = originalBoard.clone();
 			engine = new GameEngine(currentBoard);

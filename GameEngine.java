@@ -20,6 +20,12 @@ public class GameEngine {
 		findExit();
 	}
 
+	private int coins = 0;
+
+	public int getCoins() {
+		return coins;
+	}
+
 	public boolean playerWins() {
 		return false;
 	}
@@ -66,6 +72,10 @@ public class GameEngine {
 		// Check for Walls or Out of Bounds
 		if (targetCell == WALL || targetCell == -1) {
 			return; // Movement blocked
+		}
+
+		if (targetCell == COIN) {
+			coins++;
 		}
 
 		// Move the Player

@@ -20,6 +20,12 @@ public class GameEngine {
 		findExit();
 	}
 
+	private int coins = 0;
+
+	public int getCoins() {
+		return coins;
+	}
+
 	public boolean playerWins() {
 		return false;
 	}
@@ -48,6 +54,10 @@ public class GameEngine {
 		}
 	}
 
+
+	public int getSteps() {
+		return (board.stepCounter != null) ? board.stepCounter.getSteps() : 0;
+	}
 	/**
 	 * Attempts to move the player.
 	 * 
@@ -64,6 +74,10 @@ public class GameEngine {
 			return; // Movement blocked
 		}
 
+		if (targetCell == COIN) {
+			coins++;
+		}
+
 		// Move the Player
 		// Current position becomes Floor (or Goal if player was standing on one)
 		// Note: For simplicity, this engine assumes player replaces the cell.
@@ -74,5 +88,8 @@ public class GameEngine {
 		playerCol = targetCol;
 		board.setCell(playerRow, playerCol, PLAYER);
 
+		if (board.stepCounter != null) {
+			board.stepCounter.increaseSteps();
+		}
 	}
 }

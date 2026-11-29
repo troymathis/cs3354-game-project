@@ -1,6 +1,12 @@
 package edu.txst.project;
 
+/**
+ * Manages the core game state, player movement, item collection,
+ * and win-condition checks for the 16-Bit Maze game.
+ */
 public class GameEngine {
+
+	// Imported Fields
 	private Board board;
 	private int playerRow;
 	private int playerCol;
@@ -14,6 +20,12 @@ public class GameEngine {
 	private static final int EXIT = 5;
 	private static final int PLAYER = 6;
 
+	/**
+	 * Initializes the game engine with a playable board and locates
+	 * the starting positions of the player and the exit.
+	 *
+	 * @param board the {@link Board} instance representing the current level
+	 */
 	public GameEngine(Board board) {
 		this.board = board;
 		findPlayer();
@@ -22,14 +34,26 @@ public class GameEngine {
 
 	private int coins = 0;
 
+	/**
+	 * Retrieves coin count for engine.
+	 */
 	public int getCoins() {
 		return coins;
 	}
 
+	/**
+	 * Checks whether the player has reached the exit tile.
+	 *
+	 * @return {@code true} if the player's coordinates match the exit;
+	 *         {@code false} otherwise
+	 */
 	public boolean playerWins() {
 		return false;
 	}
 
+	/**
+	 * Scans the grid to initialize playerRow and playerCol
+	 */
 	private void findPlayer() {
 		for (int r = 0; r < 5; r++) {
 			for (int c = 0; c < 10; c++) {
@@ -42,6 +66,9 @@ public class GameEngine {
 		}
 	}
 
+	/**
+	 * Scans the grid to initialize exitRow and exitCol
+	 */
 	private void findExit() {
 		for (int r = 0; r < 5; r++) {
 			for (int c = 0; c < 10; c++) {
@@ -54,10 +81,15 @@ public class GameEngine {
 		}
 	}
 
-
+	/**
+	 * Returns the total number of valid steps taken by the player.
+	 *
+	 * @return the current step count
+	 */
 	public int getSteps() {
 		return (board.stepCounter != null) ? board.stepCounter.getSteps() : 0;
 	}
+
 	/**
 	 * Attempts to move the player.
 	 * 

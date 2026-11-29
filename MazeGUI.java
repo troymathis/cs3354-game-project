@@ -6,6 +6,11 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.io.File;
 
+/**
+ * Main Swing window for the maze game. Renders the game board,
+ * displays step and coin counters, handles keyboard input, and provides
+ * menu options to load or reset levels.
+ */
 public class MazeGUI extends JFrame {
 	private Board originalBoard;
 	private Board currentBoard;
@@ -14,6 +19,11 @@ public class MazeGUI extends JFrame {
 	private InfoPanel infoPanel;
 	private JMenuItem resetItem;
 
+	/**
+	 * Provides the Swing graphical user interface for the maze game,
+	 * including menu controls, keyboard input handling, status display, and grid
+	 * rendering.
+	 */
 	public MazeGUI() {
 		setTitle("16-Bit Maze");
 		setSize(640, 480); // Adjusted for 10x5 grid with scaling
@@ -60,6 +70,9 @@ public class MazeGUI extends JFrame {
 		});
 	}
 
+	/**
+	 * Builds the game menu with open and reset options
+	 */
 	private void initMenu() {
 		JMenuBar menuBar = new JMenuBar();
 		JMenu gameMenu = new JMenu("Game");
@@ -77,6 +90,9 @@ public class MazeGUI extends JFrame {
 		setJMenuBar(menuBar);
 	}
 
+	/**
+	 * Opens a file chooser to load a CSV level and initializes the engine
+	 */
 	private void openFile() {
 		infoPanel.setInfoSteps(0);
 		infoPanel.setInfoCoins(0);
@@ -98,6 +114,9 @@ public class MazeGUI extends JFrame {
 		}
 	}
 
+	/**
+	 * Restores the board to its initial state from originalBoard
+	 */
 	private void resetGame() {
 		infoPanel.setInfoSteps(0);
 		infoPanel.setInfoCoins(0);
@@ -109,11 +128,17 @@ public class MazeGUI extends JFrame {
 		}
 	}
 
-	// Inner class for information panel
+	/**
+	 * Displays the current step count and collected coin count at the top of the
+	 * game window.
+	 */
 	private class InfoPanel extends JPanel {
 		private JLabel infoSteps;
 		private JLabel infoCoins;
 
+		/**
+		 * Constructs the status bar and initializes the step and coin labels to zero.
+		 */
 		public InfoPanel() {
 			this.setLayout(new FlowLayout());
 			this.add(new JLabel("Steps: "));
@@ -129,32 +154,64 @@ public class MazeGUI extends JFrame {
 			this.add(infoCoins);
 		}
 
+		/**
+		 * Updates the displayed step count label.
+		 *
+		 * @param remainingSteps the step value to display
+		 */
 		public void setInfoSteps(int remainingSteps) {
 			this.infoSteps.setText(Integer.toString(remainingSteps));
 		}
 
+		/**
+		 * Retrieves the step count currently displayed in the status label.
+		 *
+		 * @return the integer step count shown on screen
+		 */
 		public int getInfoSteps() {
 			return Integer.parseInt(this.infoSteps.getText());
 		}
 
+		/**
+		 * Updates the displayed coin count label.
+		 *
+		 * @param infoCoins the coin value to display
+		 */
 		public void setInfoCoins(int infoCoins) {
 			this.infoCoins.setText(Integer.toString(infoCoins));
 		}
 
+		/**
+		 * Retrieves the coin count currently displayed in the status label.
+		 *
+		 * @return the integer coin count shown on screen
+		 */
 		public int getInfoCoins() {
 			return Integer.parseInt(this.infoCoins.getText());
 		}
 	}
 
-	// Inner class for custom rendering
+	/**
+	 * Inner class for custom rendering for tile grid
+	 */
 	private class GamePanel extends JPanel {
 		private Board board;
 		private final int TILE_SIZE = 64; // Scale up for visibility
 
+		/**
+		 * Assigns the active board to be rendered on the canvas.
+		 *
+		 * @param board the Board instance to draw
+		 */
 		public void setBoard(Board board) {
 			this.board = board;
 		}
 
+		/**
+		 * Renders every tile of the active board onto the panel.
+		 *
+		 * @param g the Graphics context used for drawing
+		 */
 		@Override
 		protected void paintComponent(Graphics g) {
 			super.paintComponent(g);
@@ -169,6 +226,15 @@ public class MazeGUI extends JFrame {
 			}
 		}
 
+		/**
+		 * Draws a single colored tile with a white border at the specified pixel
+		 * coordinates.
+		 *
+		 * @param g    the Graphics context used for drawing
+		 * @param type the integer tile ID
+		 * @param x    the horizontal pixel coordinate of the tile
+		 * @param y    the vertical pixel coordinate of the tile
+		 */
 		private void drawTile(Graphics g, int type, int x, int y) {
 			// Placeholder colors until you link the sprite loading logic
 			switch (type) {
@@ -185,6 +251,11 @@ public class MazeGUI extends JFrame {
 		}
 	}
 
+	/**
+	 * Launches the Maze application on the Swing Event Dispatch Thread.
+	 *
+	 * @param args command-line arguments (not used)
+	 */
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> new MazeGUI().setVisible(true));
 	}

@@ -45,6 +45,7 @@ public class MazeGUI extends JFrame {
 					return;
 
 				switch (e.getKeyCode()) {
+					case KeyEvent.VK_Z -> engine.togglePhaseShift();
 					case KeyEvent.VK_UP -> engine.movePlayer(-1, 0);
 					case KeyEvent.VK_DOWN -> engine.movePlayer(1, 0);
 					case KeyEvent.VK_LEFT -> engine.movePlayer(0, -1);
@@ -52,6 +53,8 @@ public class MazeGUI extends JFrame {
 				}
 				infoPanel.setInfoSteps(engine.getSteps());
 				infoPanel.setInfoCoins(engine.getCoins());
+				infoPanel.setInfoPhase(engine.getPhaseCharges(), engine.isPhaseArmed());
+				gamePanel.setPhaseArmed(engine.isPhaseArmed());
 				gamePanel.repaint();
 
 				// Check for victory
@@ -108,8 +111,13 @@ public class MazeGUI extends JFrame {
 			currentBoard = originalBoard.clone();
 			engine = new GameEngine(currentBoard);
 
+			infoPanel.setInfoSteps(0);
+			infoPanel.setInfoCoins(0);
+			infoPanel.setInfoPhase(engine.getPhaseCharges(), engine.isPhaseArmed());
+
 			resetItem.setEnabled(true);
 			gamePanel.setBoard(currentBoard);
+			gamePanel.setPhaseArmed(false);
 			gamePanel.repaint();
 		}
 	}
@@ -118,12 +126,15 @@ public class MazeGUI extends JFrame {
 	 * Restores the board to its initial state from originalBoard
 	 */
 	private void resetGame() {
-		infoPanel.setInfoSteps(0);
-		infoPanel.setInfoCoins(0);
+
 		if (originalBoard != null) {
 			currentBoard = originalBoard.clone();
+			infoPanel.setInfoSteps(0);
+			infoPanel.setInfoCoins(0);
+			infoPanel.setInfoPhase(engine.getPhaseCharges(), engine.isPhaseArmed());
 			engine = new GameEngine(currentBoard);
 			gamePanel.setBoard(currentBoard);
+			gamePanel.setPhaseArmed(false);
 			gamePanel.repaint();
 		}
 	}
@@ -135,6 +146,7 @@ public class MazeGUI extends JFrame {
 	private class InfoPanel extends JPanel {
 		private JLabel infoSteps;
 		private JLabel infoCoins;
+		private JLabel infoPhase;
 
 		/**
 		 * Constructs the status bar and initializes the step and coin labels to zero.
@@ -152,6 +164,11 @@ public class MazeGUI extends JFrame {
 			// setText
 			infoCoins = new JLabel("0");
 			this.add(infoCoins);
+
+			//infoPhase is a label which value can be changed using its method called
+			this.add(new JLabel("   Phase [Z]: "));
+			infoPhase = new JLabel("2 (Ready)");
+			this.add(infoPhase);
 		}
 
 		/**
@@ -189,6 +206,22 @@ public class MazeGUI extends JFrame {
 		public int getInfoCoins() {
 			return Integer.parseInt(this.infoCoins.getText());
 		}
+
+		/**
+		 * Updates the phase-shift status label with remaining charges and armed state.
+		 *
+		 * @param charges remaining phase-shift uses
+		 * @param armed   {@code true} if phase shift is currently armed
+		 */
+		public void setInfoPhase(int charges, boolean armed) {
+			if (armed) {
+				this.infoPhase.setText(charges + " (ARMED)");
+			} else if (charges > 0) {
+				this.infoPhase.setText(charges + " (Ready)");
+			} else {
+				this.infoPhase.setText("0 (Empty)");
+			}
+		}
 	}
 
 	/**
@@ -196,6 +229,7 @@ public class MazeGUI extends JFrame {
 	 */
 	private class GamePanel extends JPanel {
 		private Board board;
+		private boolean phaseArmed;
 		private final int TILE_SIZE = 64; // Scale up for visibility
 
 		/**
@@ -205,6 +239,15 @@ public class MazeGUI extends JFrame {
 		 */
 		public void setBoard(Board board) {
 			this.board = board;
+		}
+
+		/**
+		 * Sets whether the player tile should render with an armed phase-shift indicator.
+		 *
+		 * @param phaseArmed {@code true} when phase shift is active
+		 */
+		public void setPhaseArmed(boolean phaseArmed) {
+			this.phaseArmed = phaseArmed;
 		}
 
 		/**
@@ -246,8 +289,15 @@ public class MazeGUI extends JFrame {
 				default -> g.setColor(Color.BLACK);
 			}
 			g.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+			// Highlight player tile with a cyan inner frame when phase shift is armed
+			if (type == 6 && phaseArmed) {
+				g.setColor(Color.CYAN);
+				g.drawRect(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8);
+				g.drawRect(x + 5, y + 5, TILE_SIZE - 10, TILE_SIZE - 10);
+			}
+
 			g.setColor(Color.WHITE);
-			g.drawRect(x, y, TILE_SIZE, TILE_SIZE); // Grid lines
+			g.drawRect(x, y, TILE_SIZE, TILE_SIZE);
 		}
 	}
 

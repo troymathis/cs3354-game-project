@@ -12,6 +12,9 @@ public class GameEngine {
 	private int playerCol;
 	private int exitRow;
 	private int exitCol;
+	private int coins = 0;
+	private int phaseCharges = MAX_PHASE_CHARGES;
+	private boolean phaseArmed = false;
 
 	// Cell Type Constants
 	private static final int FLOOR = 0;
@@ -19,6 +22,7 @@ public class GameEngine {
 	private static final int COIN = 2;
 	private static final int EXIT = 5;
 	private static final int PLAYER = 6;
+	private static final int MAX_PHASE_CHARGES = 2;
 
 	/**
 	 * Initializes the game engine with a playable board and locates
@@ -32,13 +36,41 @@ public class GameEngine {
 		findExit();
 	}
 
-	private int coins = 0;
-
 	/**
 	 * Retrieves coin count for engine.
 	 */
 	public int getCoins() {
 		return coins;
+	}
+
+	/**
+	 * Returns the number of phase-shift charges remaining in the current level.
+	 *
+	 * @return remaining phase charges (0 to 2)
+	 */
+	public int getPhaseCharges() {
+		return phaseCharges;
+	}
+
+	/**
+	 * Indicates whether the player currently has phase shift armed for their next
+	 * move.
+	 *
+	 * @return {@code true} if phase shift is armed; {@code false} otherwise
+	 */
+	public boolean isPhaseArmed() {
+		return phaseArmed;
+	}
+
+	/**
+	 * Toggles the phase-shift state on or off if at least one charge remains.
+	 */
+	public void togglePhaseShift() {
+		if (phaseCharges > 0) {
+			phaseArmed = !phaseArmed;
+		} else {
+			phaseArmed = false;
+		}
 	}
 
 	/**
@@ -96,14 +128,66 @@ public class GameEngine {
 	 * @param dRow Change in row (-1, 0, 1)
 	 * @param dCol Change in column (-1, 0, 1)
 	 */
+	/**
+	 * Attempts to move the player by the given row and column offsets.
+	 * If phase shift is armed and the adjacent tile is a wall, phases through
+	 * wall tiles onto the next available free tile within bounds.
+	 *
+	 * @param dRow change in row (-1, 0, 1)
+	 * @param dCol change in column (-1, 0, 1)
+	 */
 	public void movePlayer(int dRow, int dCol) {
 		int targetRow = playerRow + dRow;
 		int targetCol = playerCol + dCol;
 		int targetCell = board.getCell(targetRow, targetCol);
 
-		// Check for Walls or Out of Bounds
-		if (targetCell == WALL || targetCell == -1) {
+		// Always block movement outside the board perimeter
+		if (targetCell == -1) {
+			return;
+		}
+
+		// Handle Phase Shift when armed
+		if (phaseArmed && targetCell == WALL) {
+			int landRow = targetRow + dRow;
+			int landCol = targetCol + dCol;
+
+			// Scan past contiguous walls in the movement direction
+			while (board.getCell(landRow, landCol) == WALL) {
+				landRow += dRow;
+				landCol += dCol;
+			}
+
+			int landCell = board.getCell(landRow, landCol);
+			if (landCell == -1) {
+				return; // Cannot phase outside the outer boundary wall
+			}
+
+			if (landCell == COIN) {
+				coins++;
+			}
+
+			board.setCell(playerRow, playerCol, FLOOR);
+			playerRow = landRow;
+			playerCol = landCol;
+			board.setCell(playerRow, playerCol, PLAYER);
+
+			phaseCharges--;
+			phaseArmed = false;
+
+			if (board.stepCounter != null) {
+				board.stepCounter.increaseSteps();
+			}
+			return;
+		}
+
+		// Standard Wall Check
+		if (targetCell == WALL) {
 			return; // Movement blocked
+		}
+
+		// Disarm without spending a charge if the player moves onto an open tile
+		if (phaseArmed) {
+			phaseArmed = false;
 		}
 
 		if (targetCell == COIN) {
@@ -111,11 +195,7 @@ public class GameEngine {
 		}
 
 		// Move the Player
-		// Current position becomes Floor (or Goal if player was standing on one)
-		// Note: For simplicity, this engine assumes player replaces the cell.
-		// If you want "Player on Goal", you'd add a 6th constant.
 		board.setCell(playerRow, playerCol, FLOOR);
-
 		playerRow = targetRow;
 		playerCol = targetCol;
 		board.setCell(playerRow, playerCol, PLAYER);

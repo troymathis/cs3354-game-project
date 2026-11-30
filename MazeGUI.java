@@ -126,18 +126,19 @@ public class MazeGUI extends JFrame {
 	 * Restores the board to its initial state from originalBoard
 	 */
 	private void resetGame() {
+    if (originalBoard != null) {
+        currentBoard = originalBoard.clone();
+        engine = new GameEngine(currentBoard);
 
-		if (originalBoard != null) {
-			currentBoard = originalBoard.clone();
-			infoPanel.setInfoSteps(0);
-			infoPanel.setInfoCoins(0);
-			infoPanel.setInfoPhase(engine.getPhaseCharges(), engine.isPhaseArmed());
-			engine = new GameEngine(currentBoard);
-			gamePanel.setBoard(currentBoard);
-			gamePanel.setPhaseArmed(false);
-			gamePanel.repaint();
-		}
-	}
+        infoPanel.setInfoSteps(0);
+        infoPanel.setInfoCoins(0);
+        infoPanel.setInfoPhase(engine.getPhaseCharges(), engine.isPhaseArmed());
+
+        gamePanel.setBoard(currentBoard);
+        gamePanel.setPhaseArmed(false);
+        gamePanel.repaint();
+    }
+}
 
 	/**
 	 * Displays the current step count and collected coin count at the top of the

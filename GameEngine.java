@@ -38,6 +38,8 @@ public class GameEngine {
 
 	/**
 	 * Retrieves coin count for engine.
+	 * 
+	 * @return the current coin count
 	 */
 	public int getCoins() {
 		return coins;
@@ -80,14 +82,14 @@ public class GameEngine {
 	 *         {@code false} otherwise
 	 */
 	public boolean playerWins() {
-		return false;
+		return playerRow == exitRow && playerCol == exitCol;
 	}
 
 	/**
 	 * Scans the grid to initialize playerRow and playerCol
 	 */
 	private void findPlayer() {
-		for (int r = 0; r < 5; r++) {
+		for (int r = 0; r < 6; r++) {
 			for (int c = 0; c < 10; c++) {
 				if (board.getCell(r, c) == PLAYER) {
 					playerRow = r;
@@ -102,7 +104,7 @@ public class GameEngine {
 	 * Scans the grid to initialize exitRow and exitCol
 	 */
 	private void findExit() {
-		for (int r = 0; r < 5; r++) {
+		for (int r = 0; r < 6; r++) {
 			for (int c = 0; c < 10; c++) {
 				if (board.getCell(r, c) == EXIT) {
 					exitRow = r;
@@ -122,12 +124,6 @@ public class GameEngine {
 		return (board.stepCounter != null) ? board.stepCounter.getSteps() : 0;
 	}
 
-	/**
-	 * Attempts to move the player.
-	 * 
-	 * @param dRow Change in row (-1, 0, 1)
-	 * @param dCol Change in column (-1, 0, 1)
-	 */
 	/**
 	 * Attempts to move the player by the given row and column offsets.
 	 * If phase shift is armed and the adjacent tile is a wall, phases through
